@@ -1,4 +1,4 @@
-# Summary: NGSpipe2go Style Rules
+# NGSpipe2go Style Rules
 * **General comments:** the platform should follow the [UNIX philosophy](https://en.wikipedia.org/wiki/Unix_philosophy) and the [KISS principle](https://en.wikipedia.org/wiki/KISS_principle), thus try to keep modules and pipelines as simple and atomic as possible. Do one thing and do it well.
 * **Modules:**
   * Filenames: all lowercase, ending with `.groovy`
