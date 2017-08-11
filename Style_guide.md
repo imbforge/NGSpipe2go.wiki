@@ -14,7 +14,7 @@ The platform should follow the [UNIX philosophy](https://en.wikipedia.org/wiki/U
 
   * General coding style:
     * Line Length: maximum 80 characters
-    * Indentation: two spaces, no tabs
+    * Indentation: four (4) spaces, no tabs
     * Curly Braces: first on same line, last on own line
     * else: Surround else with braces
     * Semicolons: don't use them
