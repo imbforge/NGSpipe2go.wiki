@@ -1,7 +1,10 @@
 # NGSpipe2go Style Rules
 
 ## General comments
-The platform should follow the [UNIX philosophy](https://en.wikipedia.org/wiki/Unix_philosophy) and the [KISS principle](https://en.wikipedia.org/wiki/KISS_principle), thus try to keep modules and pipelines as simple and atomic as possible. Do one thing and do it well.
+
+The platform organizes pipelines into separate, well-defined parts, which are meant to be combined together as building block for new pipelines.
+
+It should stick to the [UNIX philosophy](https://en.wikipedia.org/wiki/Unix_philosophy) and the [KISS principle](https://en.wikipedia.org/wiki/KISS_principle). Thus try to keep modules and pipelines as simple and atomic as possible. Do one thing and do it well.
 
 ## Modules
   * Filenames: all lowercase, ending with `.groovy`
@@ -10,7 +13,7 @@ The platform should follow the [UNIX philosophy](https://en.wikipedia.org/wiki/U
     1. metadata: description, author, constraints
     2. groovy code to pick config variables
     3. bpipe specific promises and expectations (input-->output)
-    4. bash script doing the actual tool call - we use `&&` between commands to stop the pipeline as soon as a command fives an error.  
+    4. bash script doing the actual tool call - we use `&&` between commands to stop the pipeline as soon as a command fires an error (scripts are preceded automatically with `set -o errexit`.  
 
   * General coding style:
     * Line Length: maximum 80 characters
