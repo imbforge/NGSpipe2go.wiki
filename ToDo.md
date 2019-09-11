@@ -1,3 +1,1 @@
-- all input file checker (RNAseq and ChIPseq)
-- check contrast (RNAseq)
-- check required files for ChIPseq (what are they needed for?)
+See [issues](https://github.com/imbforge/NGSpipe2go/issues) list.
