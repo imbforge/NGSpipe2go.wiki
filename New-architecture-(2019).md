@@ -5,7 +5,7 @@ The tooling system will take care of adding the tool to the PATH.
 
 ### Files affected:
 * **NGSpipe2go/config/tools.groovy (new) -->** contains 1) the definition of all run strings to add the tool to the path, 2) a list with the default running environments and versions for each tool, and 3) a function to retrieve the run string to add the tool to the path.
-```R
+```groovy
 // locations
 def conda_tools       = "/fsimb/common/conda_tools"
 def singularity_tools = "/fsimb/common/singularity_tools"
@@ -32,7 +32,7 @@ tools_prepare_env = [
 ```
 
 * **NGSpipe2go/pipelines/\<pipeline\>/tools.groovy -->** contains the custom run environments and versions for tools, which overwrite the defaults defined in the file above.
-```R
+```groovy
 load PIPELINE_ROOT + "/config/tools.groovy" // load defaults
 tools_custom = [ 
     picard: [ runenv: "conda", version: "2.18" ]
@@ -43,7 +43,7 @@ tools.putAll(tools_custom)                  // merge user and defaults
 ```
 
 * **NGSpipe2go/modules/\<group\>/\<module\>.groovy -->** calls the function to get the run string to add the tool to the path.
-```R
+```groovy
 bowtie_se = {
 <...>
     def TOOL_ENV = prepare_tool_env("bowtie",
@@ -65,7 +65,7 @@ Remove any trace of tools being called with absolute paths. Also, tools included
 
 ### Files affected:
 * **NGSpipe2go/modules/\<group\>/\<module\>.groovy**
-```R
+```groovy
 dupradar = {
 <...>
   transform(".bam") to("_dupRadar.png") {
@@ -87,14 +87,14 @@ dupradar = {
 ### Files affected:
 * **NGSpipe2go/pipelines/\<pipeline\>/essential.vars.groovy**
 Define some global variables at the end of the file:
-```R
+```groovy
 // optional pipeline stages to include
 RUN_TRACKHUB=false
 RUN_IN_PAIRED_END_MODE=(ESSENTIAL_PAIRED == "yes")
 ```
 
 * **NGSpipe2go/pipelines/\<pipeline\>/\<pipeline\>.groovy**
-```R
+```groovy
 dontrun = { println "didn't run $module" }
 
 Bpipe.run {
@@ -120,7 +120,7 @@ Concentrate in one unique place common commands that all modules need to run.
 ### Files affected:
 * **NGSpipe2go/config/preambles.groovy**
 Defines the default preamble.
-```R
+```groovy
 default_preamble = """
   if [ -n "\$SLURM_JOBID" ]; then
     export TMPDIR=/jobdir/\${SLURM_JOBID};
@@ -129,7 +129,7 @@ default_preamble = """
 ```
 * **NGSpipe2go/pipelines/\<pipeline\>/preambles.groovy**
 Defines module specific preambles that replace the default preamble defined in `NGSpipe2go/config/preambles.groovy`
-```R
+```groovy
 load PIPELINE_ROOT + "/config/preambles.groovy" // load defaults
 preambles = [ 
     bowtie_se: “””echo “Running bowtie `bowtie --version`” “””
@@ -137,7 +137,7 @@ preambles = [
 ```
 
 * **NGSpipe2go/modules/\<group\>/\<module\>.groovy**
-```R
+```groovy
 bowtie_se = {
 <...>
   def TOOL_ENV = prepare_tool_env("bowtie",
@@ -160,7 +160,7 @@ Reduce the number of global variables and avoid collisions between module.vars
 
 ### Files affected:
 * **NGSpipe2go/modules/\<group\>/\<module\>.vars.groovy**
-```R
+```groovy
 def dupradar_flags = [
   stranded:"stranded=" + ESSENTIAL_STRANDED  // strandness
   paired  :"paired="   + ESSENTIAL_PAIRED    // is a paired end
@@ -172,7 +172,7 @@ def dupradar_flags = [
 ```
 
 * **NGSpipe2go/modules/\<group\>/\<module\>.groovy**
-```R
+```groovy
 def DUPRADAR_FLAGS = dupradar_flags.gtf      + " " +
                      dupradar_flags.stranded + " " + 
                      dupradar_flags.paired   + " " +
@@ -191,7 +191,7 @@ Remove the program options from module.vars. Rational is that the user of the pi
 
 ### Files affected:
 * **NGSpipe2go/modules/\<group\>/\<module\>.vars.groovy**
-```R
+```groovy
 def dupradar_flags = [
   stranded: ESSENTIAL_STRANDED  // strandness
   paired  : ESSENTIAL_PAIRED    // is a paired end
@@ -201,7 +201,7 @@ def dupradar_flags = [
 ]
 ```
 * **NGSpipe2go/modules/\<group\>/\<module\>.groovy**
-```R
+```groovy
 def DUPRADAR_FLAGS = 
   (dupradar_flags.containsKey(“gtf”)      ? “ gtf=”      + dupradar_flags.gtf      : “”) +
   (dupradar_flags.containsKey(“stranded”) ? “ stranded=” + dupradar_flags.stranded : “”) +
@@ -219,7 +219,7 @@ Files that the modules need (module.vars or anything else), need to be imported 
 
 ### Files affected:
 * **NGSpipe2go/modules/<group>/<module>.groovy**
-```R
+```groovy
 load PIPELINE_ROOT + "/modules/RNAseq/dupradar.vars.groovy"
 
 dupRadar = {
@@ -231,7 +231,7 @@ dupRadar = {
 <...>
 ```
 * **NGSpipe2go/pipelines/<pipeline>/<pipeline>.groovy**
-```R
+```groovy
 PIPELINE_ROOT="./NGSpipe2go/"    // may need adjustment for some projects
 
 load PIPELINE_ROOT + "/pipelines/RNAseq/essential.vars.groovy"
