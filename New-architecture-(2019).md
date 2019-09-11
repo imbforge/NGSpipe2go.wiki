@@ -5,8 +5,8 @@ The tooling system will take care of adding the tool to the PATH.
 
 ### Files affected:
 * **NGSpipe2go/config/tools.groovy (new) -->** contains 1) the definition of all run strings to add the tool to the path, 2) a list with the default running environments and versions for each tool, and 3) a function to retrieve the run string to add the tool to the path.
-* **NGSpipe2go/pipelines/<pipeline>/tools.groovy -->** contains the custom run environments and versions for tools, which overwrite the defaults defined in the file above.
-* **NGSpipe2go/modules/<group>/<module>.groovy -->** calls the function to get the run string to add the tool to the path.
+* **NGSpipe2go/pipelines/\<pipeline\>/tools.groovy -->** contains the custom run environments and versions for tools, which overwrite the defaults defined in the file above.
+* **NGSpipe2go/modules/\<group\>/\<module\>.groovy -->** calls the function to get the run string to add the tool to the path.
 
 ### How do they look like:
 **NGSpipe2go/config/tools.groovy (new)**
@@ -36,7 +36,7 @@ tools_prepare_env = [
 <...>
 ```
 
-**NGSpipe2go/pipelines/<pipeline>/tools.groovy**
+**NGSpipe2go/pipelines/\<pipeline\>/tools.groovy**
 ```R
 load PIPELINE_ROOT + "/config/tools.groovy" // load defaults
 tools_custom = [ 
@@ -47,7 +47,7 @@ tools = new LinkedHashMap(tools_defaults)   // create new tools map
 tools.putAll(tools_custom)                  // merge user and defaults
 ```
 
-**NGSpipe2go/modules/<group>/<module>.groovy**
+**NGSpipe2go/modules/\<group\>/\<module\>.groovy**
 ```R
 bowtie_se = {
 <...>
@@ -69,10 +69,10 @@ bowtie_se = {
 Remove any trace of tools being called with absolute paths. Also, tools included in NGSpipe2go will now be called relative to the pipeline root folder (see example).
 
 ### Files affected:
-* **NGSpipe2go/modules/<group>/<module>.groovy**
+* **NGSpipe2go/modules/\<group\>/\<module\>.groovy**
 
 ### How do they look like
-**NGSpipe2go/modules/<group>/<module>.groovy**
+**NGSpipe2go/modules/\<group\>/\<module\>.groovy**
 ```R
 dupradar = {
 <...>
