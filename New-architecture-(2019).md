@@ -114,46 +114,68 @@ Bpipe.run {
 ## module preambles
 ### Aim
 Concentrate in one unique place common commands that all modules need to run.
-* prepare_module_env(): defined in config/preambles.groovy
+* get_preamble(): defined in config/preambles.groovy
 * returns custom preamble for module (if exists), default preamble otherwise
 
 ### Files affected:
+
 * **NGSpipe2go/config/preambles.groovy**
-Defines the default preamble.
+Definition of the default preamble:
 ```groovy
-default_preamble = """
-  if [ -n "\$SLURM_JOBID" ]; then
-    export TMPDIR=/jobdir/\${SLURM_JOBID};
-  fi &&
+default_preamble="""
+    export TMP="$TMP";
+    if [ ! -d "\$TMP" ]; then
+        mkdir -p "\$TMP";
+    fi;
+
+    if [ -n "\$SLURM_JOBID" ]; then
+        export TMP="/jobdir/\$SLURM_JOBID";
+    fi
 """
-```
-* **NGSpipe2go/pipelines/\<pipeline\>/preambles.groovy**
-Defines module specific preambles that replace the default preamble defined in `NGSpipe2go/config/preambles.groovy`
+
+Definition of the module specific preambles that replace the default preamble:
 ```groovy
-load PIPELINE_ROOT + "/config/preambles.groovy" // load defaults
-preambles = [ 
-    bowtie_se: “””echo “Running bowtie `bowtie --version`” “””
+module_preambles=[
+    default: default_preamble,
+    "bowtie": default_preamble + " && echo Running bowtie version: \$(bowtie --version | grep version)"
 ]
 ```
 
-* **NGSpipe2go/modules/\<group\>/\<module\>.groovy**
+Function that picks the right preamble for a module:
+```groovy
+String get_preamble (String module) {
+    return (module_preambles.containsKey(module) ? module_preambles[module] : module_preambles.default)
+}
+```
+
+* **NGSpipe2go/modules/<group>/<module>.groovy**
 ```groovy
 bowtie_se = {
 <...>
   def TOOL_ENV = prepare_tool_env("bowtie",
                                   tools["bowtie"]["version"],
                                   tools["bowtie"]["runenv"])
-  def MODULE_ENV = prepare_module_env(“bowtie_se”)
+  def PREAMBLE = get_preamble(“bowtie_se”)
   transform(".fastq.gz") to (".bam") {
     exec """
       ${TOOL_ENV} &&
-      ${MODULE_ENV} &&
+      ${PREAMBLE} &&
 <...>
         ""","bowtie_se"
     }
 }
 ```
 
+* **NGSpipe2go/pipelines/<pipeline>/<pipeline>.groovy**
+```groovy
+PIPELINE_ROOT="/fsimb/groups/imb-bioinfocf/projects/cfb_internal/tmp/ngspipe2go_chipseq_test/NGSpipe2go"
+
+load PIPELINE_ROOT + "/pipelines/ChIPseq/essential.vars.groovy"
+load PIPELINE_ROOT + "/pipelines/ChIPseq/tools.groovy"
+load PIPELINE_ROOT + "/config/preambles.groovy"
+
+<...>
+```
 ## module parms in a Map
 ### Aim
 Reduce the number of global variables and avoid collisions between module.vars
@@ -203,11 +225,11 @@ def dupradar_flags = [
 * **NGSpipe2go/modules/\<group\>/\<module\>.groovy**
 ```groovy
 def DUPRADAR_FLAGS = 
-  (dupradar_flags.containsKey(“gtf”)      ? “ gtf=”      + dupradar_flags.gtf      : “”) +
-  (dupradar_flags.containsKey(“stranded”) ? “ stranded=” + dupradar_flags.stranded : “”) +
-  (dupradar_flags.containsKey(“paired”)   ? “ paired=”   + dupradar_flags.paired   : “”) +
-  (dupradar_flags.containsKey(“outdir”)   ? “ outdir=”   + dupradar_flags.outdir   : “”) +
-  (dupradar_flags.containsKey(“threads”)  ? “ threads=”  + dupradar_flags.threads  : “”) +
+  (dupradar_flags.gtf      ? “ gtf=”      + dupradar_flags.gtf      : “”) +
+  (dupradar_flags.stranded ? “ stranded=” + dupradar_flags.stranded : “”) +
+  (dupradar_flags.paired   ? “ paired=”   + dupradar_flags.paired   : “”) +
+  (dupradar_flags.outdir   ? “ outdir=”   + dupradar_flags.outdir   : “”) +
+  (dupradar_flags.threads  ? “ threads=”  + dupradar_flags.threads  : “”) +
 
 <...>
 
