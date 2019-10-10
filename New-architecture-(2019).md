@@ -88,6 +88,8 @@ dupradar = {
 * **NGSpipe2go/pipelines/\<pipeline\>/essential.vars.groovy**
 Define some global variables at the end of the file:
 ```groovy
+<...>
+
 // optional pipeline stages to include
 RUN_TRACKHUB=false
 RUN_IN_PAIRED_END_MODE=(ESSENTIAL_PAIRED == "yes")
@@ -95,22 +97,20 @@ RUN_IN_PAIRED_END_MODE=(ESSENTIAL_PAIRED == "yes")
 
 * **NGSpipe2go/pipelines/\<pipeline\>/\<pipeline\>.groovy**
 ```groovy
+<...>
+
+// Main pipeline task
 dontrun = { println "didn't run $module" }
 
-Bpipe.run {
-  "%.fastq.gz" * [ FastQC ] +
-   (RUN_IN_PAIRED_END_MODE ? "%.R*.fastq.gz" : "%.fastq.gz") * [
-     STAR + BAMindexer +
-     [ subread_count + filter2htseq , bamCoverage ,
-       (RUN_IN_PAIRED_END_MODE ? InsertSize : dontrun.using(module:"InsertSize")),
-       inferexperiment , MarkDups2 + BAMindexer + [ dupRadar , geneBodyCov2 ]
-     ] ] +
-     [ DE_DESeq2_MM , DE_DESeq2 + GO_Enrichment ] +
-     (RUN_TRACKHUB ? trackhub_config + trackhub : dontrun.using(module:"trackhub")) +
-     collectSoftwareVersions +
-     collectBpipeLogs + shinyReports
+run {
+    "%.fastq.gz" * [ FastQC ] +
+    (RUN_IN_PAIRED_END_MODE ? "%.R*.fastq.gz" * [ BWA_pe ] : "%.fastq.gz" * [ BWA_se ] ) +
+    "%.bam" * [ RmDups + BAMindexer + IndelRealignment + BaseRecalibration + [ VariantCallHC, VariantCallUG ] ] +
+    "%.vcf.gz" * [ VariantEval ] +
+    collectBpipeLogs + shinyReports
 }
 ```
+
 ## module preambles
 ### Aim
 Concentrate in one unique place common commands that all modules need to run.
