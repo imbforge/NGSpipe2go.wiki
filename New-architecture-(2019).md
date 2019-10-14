@@ -268,3 +268,16 @@ load PIPELINE_ROOT + "/modules/NGS/bamcoverage.module.groovy"
 ## pipeline-specific essential vars
 ### Aim
 Essential vars now are pipeline-specific, and are stored along with the pipeline `NGSpipe2go/pipelines/\<pipeline>/`
+
+## Pipelines have an identification and a version string
+### Aim
+Modules, specially reports, may compile stuff from multiple pipelines, which may not execute identical modules. Therefore, they may require customization based on the pipeline (and version).
+
+### Files affected:
+* **NGSpipe2go/pipelines/<pipeline>/<pipeline>.groovy**
+```groovy
+PIPELINE="scRNAseq_smartseq2"
+PIPELINE_VERSION="1.0"
+PIPELINE_ROOT="./NGSpipe2go"
+<...>
+```
