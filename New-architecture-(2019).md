@@ -241,7 +241,7 @@ Rscript ${PIPELINE_ROOT}/tools/dupRadar/dupRadar.R bam=$input $DUPRADAR_FLAGS
 Files that the modules need (module.vars or anything else), need to be imported by the module and not the pipeline.
 
 ### Files affected:
-* **NGSpipe2go/modules/<group>/<module>.groovy**
+* **NGSpipe2go/modules/\<group\>/\<module\>.groovy**
 ```groovy
 load PIPELINE_ROOT + "/modules/RNAseq/dupradar.vars.groovy"
 
@@ -253,7 +253,7 @@ dupRadar = {
         author: "Sergi Sayols"
 <...>
 ```
-* **NGSpipe2go/pipelines/<pipeline>/<pipeline>.groovy**
+* **NGSpipe2go/pipelines/\<pipeline\>/\<pipeline\>.groovy**
 ```groovy
 PIPELINE_ROOT="./NGSpipe2go/"    // may need adjustment for some projects
 
@@ -267,14 +267,14 @@ load PIPELINE_ROOT + "/modules/NGS/bamcoverage.module.groovy"
 
 ## pipeline-specific essential vars
 ### Aim
-Essential vars now are pipeline-specific, and are stored along with the pipeline `NGSpipe2go/pipelines/\<pipeline>/`
+Essential vars now are pipeline-specific, and are stored along with the pipeline `NGSpipe2go/pipelines/\<pipeline\>/`
 
 ## Pipelines have an identification and a version string
 ### Aim
 Modules, specially reports, may compile stuff from multiple pipelines, which may not execute identical modules. Therefore, they may require customization based on the pipeline (and version).
 
 ### Files affected:
-* **NGSpipe2go/pipelines/<pipeline>/<pipeline>.groovy**
+* **NGSpipe2go/pipelines/\<pipeline\>/\<pipeline\>.groovy**
 ```groovy
 PIPELINE="scRNAseq_smartseq2"
 PIPELINE_VERSION="1.0"
